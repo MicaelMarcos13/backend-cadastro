@@ -38,10 +38,19 @@ app.delete("/usuarios/:id", async (req, res) => {
   res.status(204).json({ message: "Usuário deletado com sucesso" });
   });
 
+ HEAD
+
+  // Rota de teste se backend está online
+app.get("/healthz", (req, res) => {
+  res.send("Backend está online!");
+});
+
+ 
 
 // Iniciar servidor
 app.listen(3000, () => {
   console.log("🔥 Servidor rodando na porta 3000");
+ 
 });
 
 
