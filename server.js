@@ -5,10 +5,26 @@ import { PrismaClient } from "@prisma/client";
 const app = express();
 const prisma = new PrismaClient();
 
-app.use(cors());
+// CORS CONFIG PARA FUNCIONAR NO GITHUB PAGES + RENDER
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "https://micaelmarcos13.github.io",
+      "https://micaelmarcos13.github.io/dev-cadastro-frontend",
+    ],
+    methods: ["GET", "POST", "DELETE"],
+    allowedHeaders: ["Content-Type"],
+  })
+);
+
 app.use(express.json());
 
-// Rota para criar usuário
+app.get("/healthz", (req, res) => {
+  res.status(200).send("OK");
+});
+
+// Criar usuário
 app.post("/usuarios", async (req, res) => {
   try {
     const { name, email, age } = req.body;
@@ -23,36 +39,22 @@ app.post("/usuarios", async (req, res) => {
   }
 });
 
-// Rota para listar usuários
+// Listar usuários
 app.get("/usuarios", async (req, res) => {
   const users = await prisma.user.findMany();
   res.json(users);
 });
 
+// Deletar usuário
 app.delete("/usuarios/:id", async (req, res) => {
   await prisma.user.delete({
-    where: { 
-      id: req.params.id ,
-    },
+    where: { id: req.params.id },
   });
   res.status(204).json({ message: "Usuário deletado com sucesso" });
-  });
-
- HEAD
-
-  // Rota de teste se backend está online
-app.get("/healthz", (req, res) => {
-  res.send("Backend está online!");
 });
 
- 
+const PORT = process.env.PORT || 3000;
 
-// Iniciar servidor
-app.listen(3000, () => {
-  console.log("🔥 Servidor rodando na porta 3000");
- 
+app.listen(PORT, () => {
+  console.log(`🔥 Servidor rodando na porta ${PORT}`);
 });
-
-
-
-
